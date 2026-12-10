@@ -32,7 +32,17 @@ for (const [name, page] of [['index', index], ['about', about], ['privacy', priv
 
 if (/name="robots" content="noindex/i.test(index)) throw new Error('The unique planner homepage must be indexable.')
 requireText(index, 'data-app-hidden', 'index')
-requireText(index, 'https://fibertools.app/crochet-tools', 'index')
+for (const path of ['yarn-calculator', 'gauge-calculator', 'needle-converter', 'stitch-counter', 'blanket-calculator']) {
+  requireText(index, `https://fibertools.app/${path}?`, `planner workflow link: ${path}`)
+}
+for (const name of ['index', 'about', 'privacy', 'printables', '404']) {
+  const page = await readSiteFile(`${name}.html`)
+  for (const nav of page.matchAll(/<nav\b[^>]*>[\s\S]*?<\/nav>/gi)) {
+    if (/href="https:\/\/fibertools\.app/i.test(nav[0])) {
+      throw new Error(`${name}: generic FiberTools link in navigation`)
+    }
+  }
+}
 requireText(index, 'utm_source=mycrochetkit', 'index attribution')
 requireText(index, 'utm_medium=referral', 'index attribution')
 requireText(index, 'utm_campaign=planner_to_calculator', 'index attribution')
